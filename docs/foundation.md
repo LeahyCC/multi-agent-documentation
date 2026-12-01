@@ -44,9 +44,13 @@ A write is a list of operations against a `baseRevision`:
 - `insert_block`
 - `update_block`
 - `move_block`
+- `delete_block`
 - `set_property`
 - `upsert_link`
+- `delete_link`
 - `delete`
+
+`delete_block` removes that block and the blocks nested under it. `delete_link` removes one link. A vault uses both when a human edit drops a paragraph or a wikilink. Loading a file seeds the document at revision 0 and does not write a log entry.
 
 A revision mismatch returns a conflict. The caller sends a new patch. Provenance on each operation stores an agent id and a model id. Those ids are labels configured for the run, not account names from a developer machine.
 
@@ -84,10 +88,12 @@ Fail the check when:
 
 Warn, and do not fail, when a business obligation has no accepted proposal.
 
+The check reads `docs.yaml` and compares two snapshots of the repository. It does not call a model. A changed `export` signature is a public contract: the doc comment above it must change, and a technical page linked with `@see` or frontmatter `see` must change. `@user-visible` and `@policy` mark business change types. A `sample` fence must match the marked source lines.
+
 Secret scanning, dependency alerts, test generation, and general code review stay in other steps of the workflow. This process reads their output when a workflow passes it in. It does not reimplement those scanners.
 
 ## Language
 
-The core is TypeScript, run on Node. Phase 1 is an in-memory document store: identities, revisions, the operation log, and the locator map. SQLite arrives with the local process. Vault and model ports stay out of this phase.
+The core is TypeScript, run on Node. The document store keeps identities, revisions, the operation log, and the locator map in memory. The vault provider reads and writes a folder of markdown. The obligation check compares two snapshots against `docs.yaml`. SQLite and the model port come later.
 
 The license is MIT, copyright held by contributors, so the tree can be published without a personal owner.

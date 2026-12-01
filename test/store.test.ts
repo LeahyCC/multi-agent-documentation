@@ -559,4 +559,46 @@ describe("DocumentStore", () => {
     assert.deepEqual(stored(store, created.id).properties, {});
     assert.equal(stored(store, created.id).revision, asRevision(0));
   });
+
+  test("seed stores a body at revision 0 and delete_block removes a subtree", () => {
+    const store = new DocumentStore();
+    const seeded = store.seed("docs/alpha.md", {
+      properties: { title: "Alpha" },
+      blocks: [block("a", "markdown", "Hello", [block("child", "markdown", "Nested")])],
+      links: [{ id: asLinkId("link-1"), kind: "wiki", target: "Beta" }],
+    });
+
+    assert.equal(seeded.revision, asRevision(0));
+    assert.equal(seeded.properties.title, "Alpha");
+    assert.equal(seeded.blocks[0]?.text, "Hello");
+    assert.equal(seeded.blocks[0]?.children[0]?.text, "Nested");
+    assert.equal(seeded.links[0]?.target, "Beta");
+    assert.deepEqual(store.log(seeded.id), []);
+
+    expectThrow(
+      () => store.seed("docs/alpha.md", { properties: {}, blocks: [], links: [] }),
+      (error: unknown): error is LocatorTaken => error instanceof LocatorTaken,
+    );
+
+    const deleted = store.apply(
+      makePatch(seeded.id, asRevision(0), [
+        { type: "delete_block", blockId: asBlockId("a") },
+        { type: "delete_link", linkId: asLinkId("link-1") },
+      ]),
+    );
+    assert.equal(deleted.revision, asRevision(1));
+    assert.deepEqual(deleted.blocks, []);
+    assert.deepEqual(deleted.links, []);
+
+    expectThrow(
+      () =>
+        store.apply(
+          makePatch(seeded.id, asRevision(1), [
+            { type: "delete_block", blockId: asBlockId("missing") },
+          ]),
+        ),
+      (error: unknown): error is InvalidOperation => error instanceof InvalidOperation,
+    );
+    assert.equal(stored(store, seeded.id).revision, asRevision(1));
+  });
 });

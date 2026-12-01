@@ -20,6 +20,7 @@ import {
 import type {
   Block,
   Document,
+  DocumentBody,
   Link,
   LogRecord,
   Operation,
@@ -355,6 +356,52 @@ function storeLink(link: Link): StoredLink {
   return stored;
 }
 
+function applyDeleteBlock(
+  document: StoredDocument,
+  operation: Extract<Operation, { type: "delete_block" }>,
+): void {
+  const location = findLocation(document.blocks, operation.blockId);
+  if (location === undefined) {
+    throw new InvalidOperation(`Block not found: ${operation.blockId}`);
+  }
+  location.list.splice(location.index, 1);
+}
+
+function applyDeleteLink(
+  document: StoredDocument,
+  operation: Extract<Operation, { type: "delete_link" }>,
+): void {
+  const index = document.links.findIndex((link) => link.id === operation.linkId);
+  if (index === -1) {
+    throw new InvalidOperation(`Link not found: ${operation.linkId}`);
+  }
+  document.links.splice(index, 1);
+}
+
+function propertiesFromRecord(
+  record: Readonly<Record<string, PropertyValue>>,
+): Map<string, PropertyValue> {
+  if (typeof record !== "object" || record === null || Array.isArray(record)) {
+    throw new InvalidOperation("Properties must be an object");
+  }
+  const properties = new Map<string, PropertyValue>();
+  for (const key of Object.keys(record)) {
+    if (key.trim() === "" || reservedPropertyKeys.has(key)) {
+      throw new InvalidOperation(
+        key.trim() === "" ? "Property key must be non-empty" : "Property key is reserved",
+      );
+    }
+    const value = record[key];
+    if (value === undefined) {
+      throw new InvalidOperation(
+        "Property value must be a string, number, boolean, or string array",
+      );
+    }
+    properties.set(key, assertPropertyValue(value));
+  }
+  return properties;
+}
+
 function applyUpsertLink(
   document: StoredDocument,
   operation: Extract<Operation, { type: "upsert_link" }>,
@@ -379,11 +426,17 @@ function applyOperation(document: StoredDocument, operation: Operation): void {
     case "move_block":
       applyMove(document, operation);
       return;
+    case "delete_block":
+      applyDeleteBlock(document, operation);
+      return;
     case "set_property":
       applySetProperty(document, operation);
       return;
     case "upsert_link":
       applyUpsertLink(document, operation);
+      return;
+    case "delete_link":
+      applyDeleteLink(document, operation);
       return;
     case "delete":
       document.deleted = true;
@@ -468,6 +521,40 @@ export class DocumentStore {
       links: [],
       deleted: false,
     };
+    this.#documents.set(document.id, document);
+    this.#locators.set(locator, document.id);
+    return toDocument(document);
+  }
+
+  seed(locator: string, body: DocumentBody): Document {
+    assertLocator(locator);
+    if (this.#locators.has(locator)) {
+      throw new LocatorTaken(locator);
+    }
+    if (!Array.isArray(body.blocks) || !Array.isArray(body.links)) {
+      throw new InvalidOperation("Seed blocks and links must be arrays");
+    }
+    const document: StoredDocument = {
+      id: asDocumentId(randomUUID()),
+      locator,
+      revision: asRevision(0),
+      properties: propertiesFromRecord(body.properties),
+      blocks: [],
+      links: [],
+      deleted: false,
+    };
+    for (const block of body.blocks) {
+      document.blocks.push(snapshotInsertedBlock(block, document, new Set(), new WeakSet()));
+    }
+    const seenLinks = new Set<string>();
+    for (const link of body.links) {
+      const stored = storeLink(link);
+      if (seenLinks.has(stored.id)) {
+        throw new InvalidOperation("Link ids must be unique");
+      }
+      seenLinks.add(stored.id);
+      document.links.push(stored);
+    }
     this.#documents.set(document.id, document);
     this.#locators.set(locator, document.id);
     return toDocument(document);

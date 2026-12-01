@@ -23,7 +23,7 @@ A comment that only restates the next line is not required, and the run does not
 
 ## Layout
 
-Decisions and contracts: [docs/foundation.md](docs/foundation.md).
+Decisions and contracts: [docs/foundation.md](docs/foundation.md). Remaining work: [TODO.md](TODO.md).
 
 The core is an in-memory document store in `src/`. From a checkout:
 
@@ -32,5 +32,9 @@ npm install
 npm test
 npm run typecheck
 ```
+
+`loadVault` reads a folder of markdown into that store. Block ids live in `<!-- id:... -->` markers. `applyAndWrite` writes a patch back to the file. `syncFile` turns a human edit into operations.
+
+`checkObligations` reads `docs.yaml` and compares two snapshots of a repository. A changed export must update its doc comment and a linked technical page. A broken `@see` or a sample fence that does not match its source fails the check. A missing business update warns.
 
 License: [MIT](LICENSE), copyright held by contributors.

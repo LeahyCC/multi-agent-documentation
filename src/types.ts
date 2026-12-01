@@ -42,6 +42,10 @@ export type Operation =
       readonly afterId?: BlockId | null;
     }
   | {
+      readonly type: "delete_block";
+      readonly blockId: BlockId;
+    }
+  | {
       readonly type: "set_property";
       readonly key: string;
       readonly value: PropertyValue | null;
@@ -50,7 +54,17 @@ export type Operation =
       readonly type: "upsert_link";
       readonly link: Link;
     }
+  | {
+      readonly type: "delete_link";
+      readonly linkId: LinkId;
+    }
   | { readonly type: "delete" };
+
+export type DocumentBody = {
+  readonly properties: Readonly<Record<string, PropertyValue>>;
+  readonly blocks: readonly Block[];
+  readonly links: readonly Link[];
+};
 
 export type Patch = {
   readonly documentId: DocumentId;
