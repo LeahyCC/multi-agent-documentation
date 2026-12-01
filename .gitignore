@@ -1,0 +1,16 @@
+# Local service state and secrets. Examples in examples/ are safe to commit.
+.mad/
+*.sqlite
+*.sqlite-journal
+*.sqlite3
+.env
+.env.*
+!.env.example
+mad.yaml
+
+# OS and editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/

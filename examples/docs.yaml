@@ -1,0 +1,33 @@
+# Copy to the root of the repository you want checked.
+# Names paths inside that repository. No tokens.
+
+surfaces:
+  code_comments:
+    include:
+      - "src/**"
+    require_on:
+      - public_contract
+
+  technical:
+    roots:
+      - "docs/"
+    require_on:
+      - public_contract
+      - schema
+      - behavior
+
+  business:
+    # A folder of markdown in this repo. Swap provider to notion
+    # and set the workspace in mad.yaml when the pages live there.
+    provider: vault
+    path: "business/"
+    require_on:
+      - user_visible_behavior
+      - policy
+
+links:
+  # Resolved in this order. The run writes only to targets it can resolve.
+  explicit:
+    - doc_comment_see
+    - frontmatter_path
+    - page_property
