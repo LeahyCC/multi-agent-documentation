@@ -25,4 +25,12 @@ A comment that only restates the next line is not required, and the run does not
 
 Decisions and contracts: [docs/foundation.md](docs/foundation.md).
 
+The core is an in-memory document store in `src/`. From a checkout:
+
+```
+npm install
+npm test
+npm run typecheck
+```
+
 License: [MIT](LICENSE), copyright held by contributors.

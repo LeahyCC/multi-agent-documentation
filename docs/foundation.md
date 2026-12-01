@@ -86,6 +86,8 @@ Warn, and do not fail, when a business obligation has no accepted proposal.
 
 Secret scanning, dependency alerts, test generation, and general code review stay in other steps of the workflow. This process reads their output when a workflow passes it in. It does not reimplement those scanners.
 
-## Left open
+## Language
 
-The implementation language is not chosen. The contracts in this file are the stable surface. The license is MIT, copyright held by contributors, so the tree can be published without a personal owner.
+The core is TypeScript, run on Node. Phase 1 is an in-memory document store: identities, revisions, the operation log, and the locator map. SQLite arrives with the local process. Vault and model ports stay out of this phase.
+
+The license is MIT, copyright held by contributors, so the tree can be published without a personal owner.
