@@ -6,7 +6,7 @@
 .env
 .env.*
 !.env.example
-mad.yaml
+/mad.yaml
 
 # OS and editor
 .DS_Store

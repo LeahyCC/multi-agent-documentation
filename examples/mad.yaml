@@ -1,0 +1,21 @@
+# Copy to mad.yaml next to the process. mad.yaml is gitignored.
+# Put tokens in the environment, not in this file.
+
+listen: 127.0.0.1:7433
+data: .mad
+
+providers:
+  vault:
+    path: ./vault
+  # notion:
+  #   token: ${NOTION_TOKEN}
+
+models:
+  chat:
+    kind: openai-compatible
+    base_url: http://127.0.0.1:11434/v1
+    model: local-model
+  # embed:
+  #   kind: openai-compatible
+  #   base_url: http://127.0.0.1:11434/v1
+  #   model: local-embed
